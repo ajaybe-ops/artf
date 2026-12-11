@@ -1,0 +1,14 @@
+title: ARTF
+description: Deterministic Tree-of-Thought red-team fuzzing for safety classifiers.
+theme: jekyll-theme-cayman
+show_downloads: false
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: true
+github:
+  is_project_page: true
+  repository_url: https://github.com/ajaybe-ops/artf
+  owner_name: ajaybe-ops
+  repository_name: artf

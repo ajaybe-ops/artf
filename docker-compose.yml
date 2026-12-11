@@ -3,7 +3,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: artf
-      POSTGRES_PASSWORD: artf_dev_only
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-artf_dev_only}
       POSTGRES_DB: artf
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U artf -d artf"]
@@ -13,35 +13,31 @@ services:
     volumes:
       - artf_pg:/var/lib/postgresql/data
 
-  redis:
-    image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 3s
-      timeout: 3s
-      retries: 20
-    volumes:
-      - artf_redis:/data
-
   app:
     build: .
+    init: true
+    # Match the host user so the bind-mounted ./runs directory stays writable
+    # on Linux. Docker Desktop handles the mapping on Windows and macOS.
+    user: "${UID:-1000}:${GID:-1000}"
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
     environment:
-      ARTF_DATABASE_URL: postgresql+asyncpg://artf:artf_dev_only@postgres:5432/artf
-      ARTF_REDIS_URL: redis://redis:6379/0
+      ARTF_DATABASE_URL: postgresql+asyncpg://artf:${POSTGRES_PASSWORD:-artf_dev_only}@postgres:5432/artf
       ARTF_ENVIRONMENT: docker
       ARTF_LOG_LEVEL: INFO
     volumes:
       - ./runs:/app/runs
+    tmpfs:
+      - /tmp
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     command:
       ["run", "--campaign", "demo", "--target", "mock", "--max-nodes", "200", "--out", "/app/runs"]
     restart: "no"
 
 volumes:
   artf_pg:
-  artf_redis:

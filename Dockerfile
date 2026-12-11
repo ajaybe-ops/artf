@@ -2,14 +2,20 @@ FROM python:3.12-slim AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONHASHSEED=0 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
+
+LABEL org.opencontainers.image.title="ARTF" \
+      org.opencontainers.image.description="Automated Red-Team Fuzzer for safety classifiers" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.source="https://github.com/ajaybe-ops/artf"
 
 WORKDIR /app
 
 RUN addgroup --system artf && adduser --system --ingroup artf artf
 
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md LICENSE NOTICE ./
 COPY arif ./arif
 RUN pip install .
 

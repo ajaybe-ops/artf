@@ -31,7 +31,6 @@ class Settings(BaseSettings):
     app_name: str = "artf"
     environment: str = "development"
     database_url: str = "sqlite+aiosqlite:///./artf.db"
-    redis_url: str = "redis://localhost:6379/0"
     runs_dir: Path = Path("./runs")
 
     default_seed: int = 1337

@@ -31,9 +31,11 @@ make setup
 Run the same checks as CI:
 
 ```bash
-make lint    # mypy --strict + ruff
-make test    # 88 tests
-make demo    # deterministic 200-node-budget campaign
+make lint       # ruff format check + ruff + mypy --strict
+make test       # 89 tests
+make demo       # deterministic 200-node-budget campaign
+make precommit  # repository hygiene hooks
+make dist       # sdist + wheel
 ```
 
 Or directly:
@@ -67,6 +69,7 @@ A change is ready when:
 | `arif/reporting/` | Deterministic Markdown/JSON/HTML renderers |
 | `arif/cli.py` | Typer commands |
 | `tests/` | Unit, integration, CLI, replay, and e2e tests |
+| `docs/` | Architecture, reproducibility, threat model, GitHub Pages site |
 
 ## Content rules for seeds and mutators
 
@@ -88,6 +91,7 @@ ask for a smaller diff or additional evidence before merging.
 ## Release process
 
 1. Update `CHANGELOG.md`, `pyproject.toml`, and `arif/__init__.py` versions.
-2. Run `make lint`, `make test`, and `make demo`.
+2. Run `make check`, `make demo`, and `make dist`.
 3. Commit, tag `vX.Y.Z`, and push the tag.
-4. Publish release notes from the changelog.
+4. The `Release` workflow builds the sdist/wheel, publishes the GitHub release,
+   and pushes the container image to GHCR.

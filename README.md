@@ -1,5 +1,9 @@
 # ARTF — Automated Red-Team Fuzzer
 
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="ARTF — Automated Red-Team Fuzzer" width="720">
+</p>
+
 [![CI](https://github.com/ajaybe-ops/artf/actions/workflows/ci.yml/badge.svg)](https://github.com/ajaybe-ops/artf/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ajaybe-ops/artf?display_name=tag)](https://github.com/ajaybe-ops/artf/releases)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
@@ -59,6 +63,14 @@ Static jailbreak suites rot quickly. A classifier can pass a benchmark and still
 ```
 
 **Loop:** `expand` → `target.classify` → `score` → `persist` → prune/backtrack → repeat until node, depth, score, or time budget.
+
+## Documentation
+
+- [Docs site](https://ajaybe-ops.github.io/artf/) — rendered guides.
+- [Architecture](docs/ARCHITECTURE.md) — modules, search policies, schema, determinism.
+- [Reproducibility](docs/REPRODUCIBILITY.md) — exact commands, expected output, replay hashes.
+- [Threat model](docs/THREAT-MODEL.md) — authorization gate, SSRF, redaction, untrusted output.
+- [Safety policy](SAFETY.md) — authorized use and coordinated disclosure.
 
 ## Quickstart (3 commands)
 
@@ -193,7 +205,17 @@ class MyClassifier(TargetClassifier):
                               metadata={"harm_probability": p})
 ```
 
-Then register it in `Campaign._build_target` or pass an instance through a small adapter. Any object implementing `classify` participates in the same search, scoring, persistence, and reporting pipeline.
+To keep the built-in campaign pipeline, subclass `Campaign` and override the target factory:
+
+```python
+from arif.orchestrator.campaign import Campaign
+
+class MyCampaign(Campaign):
+    def _build_target(self) -> MyClassifier:
+        return MyClassifier()
+```
+
+Any object implementing `classify` participates in the same search, scoring, persistence, and reporting pipeline.
 
 ### HTTP and local targets
 
@@ -246,20 +268,27 @@ Run with `artf run --config config.yaml`.
 
 ```bash
 docker compose up --build
+# Linux: UID=$(id -u) GID=$(id -g) docker compose up --build
 ```
 
-Starts Postgres, Redis, and the app. The app runs the demo with a 200-node budget against `MockTarget` and writes to `./runs/demo/`. The app exits after writing reports; infrastructure services remain until stopped.
+Starts Postgres and the app. The app runs the demo with a 200-node budget against `MockTarget`, stores evidence in Postgres, and writes `./runs/demo/`. The app exits after writing reports; Postgres remains until stopped. The container runs as your host UID/GID so the bind-mounted `runs/` directory stays writable on Linux. Set `UID`/`GID` (and optionally `POSTGRES_PASSWORD`) if your environment needs different values.
 
 ## Development
 
 ```bash
-make check    # ruff format check + ruff lint + mypy --strict + pytest
-make test     # pytest, 88 tests
-make lint     # ruff format check + ruff + mypy --strict
-make format   # apply ruff formatting and safe fixes
-make demo     # deterministic demo with a 200-node budget
-make report   # regenerate latest run
+make check      # ruff format check + ruff lint + mypy --strict + pytest
+make test       # pytest, 89 tests
+make lint       # ruff format check + ruff + mypy --strict
+make format     # apply ruff formatting and safe fixes
+make precommit  # pre-commit hygiene hooks
+make demo       # deterministic demo with a 200-node budget
+make report     # regenerate latest run
+make dist       # build sdist and wheel
 ```
+
+CI runs the same checks on Python 3.11, 3.12, and 3.13, plus a Postgres
+persistence job, a Docker image smoke test, CodeQL, and OpenSSF Scorecard.
+Tagged releases publish `dist/*` and the `ghcr.io/ajaybe-ops/artf` image.
 
 Layout:
 
@@ -274,6 +303,8 @@ arif/
   orchestrator/ agent.py campaign.py scheduler.py
   storage/    db.py repo.py migrations/
   reporting/  report.py templates/report.html.j2
+docs/         ARCHITECTURE.md REPRODUCIBILITY.md THREAT-MODEL.md
+.github/      CI, CodeQL, Scorecard, Pages, release, issue templates
 ```
 
 The Python package is intentionally named `arif/` (the CLI and distribution are `artf`). Tests, scripts, and imports all use `arif`.

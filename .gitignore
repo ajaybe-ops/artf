@@ -20,9 +20,12 @@ htmlcov/
 *.db
 *.sqlite
 *.sqlite3
-runs/
-runs_smoke/
-runs_notebook/
+runs/*
+!runs/.gitkeep
+runs_*/
+runs-pg/
+build_check/
+_site/
 artf.db
 
 # Local configuration and secrets

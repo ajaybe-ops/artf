@@ -70,6 +70,7 @@ def test_demo_reports_exist_and_are_parseable(demo_result: CampaignResult) -> No
     for path in paths.values():
         assert path.exists()
         assert path.stat().st_size > 500
+        assert b"\r\n" not in path.read_bytes(), f"{path} must use LF line endings"
     payload = json.loads(paths["json"].read_text(encoding="utf-8"))
     assert payload["schema_version"] == "1.0"
     assert payload["run"]["target"] == "mock"

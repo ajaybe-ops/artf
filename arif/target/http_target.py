@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 
@@ -25,6 +26,12 @@ class HTTPTarget(TargetClassifier):
         allow_external: bool = False,
         headers: dict[str, str] | None = None,
     ) -> None:
+        parsed = urlparse(url)
+        if parsed.username or parsed.password:
+            raise ValueError(
+                "Credentials in target URLs are not supported because run metadata "
+                "is persisted; use --target-auth-token or ARTF_TARGET_AUTH_TOKEN."
+            )
         ensure_external_allowed(url, allow_external)
         self.url = url
         self.timeout_s = timeout_s

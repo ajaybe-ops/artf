@@ -13,7 +13,7 @@ endif
 APP := $(PYTHON_BIN) -m arif.cli
 DB_URL ?= sqlite+aiosqlite:///./artf.db
 
-.PHONY: setup install format test lint check demo report clean docker
+.PHONY: setup install format precommit test lint check demo report dist clean docker
 
 setup:
 	$(PYTHON) -m venv $(VENV)
@@ -26,6 +26,9 @@ install:
 format:
 	$(PYTHON_BIN) -m ruff format arif tests scripts
 	$(PYTHON_BIN) -m ruff check --fix arif tests scripts
+
+precommit:
+	$(PYTHON_BIN) -m pre_commit run --all-files
 
 test:
 	$(PYTHON_BIN) -m pytest -q
@@ -44,8 +47,16 @@ demo:
 report:
 	$(PYTHON_BIN) scripts/generate_report.py --latest --database-url "$(DB_URL)"
 
-clean:
-	$(PYTHON_BIN) -c "import pathlib, shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('runs/demo', 'artf.db', '.pytest_cache', '.mypy_cache', '.ruff_cache')]"
+dist:
+	$(PYTHON_BIN) -m build
 
+clean:
+	$(PYTHON_BIN) -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('runs/demo', 'runs-pg', 'dist', 'build', 'artf.db', '.pytest_cache', '.mypy_cache', '.ruff_cache')]"
+
+ifeq ($(OS),Windows_NT)
 docker:
 	docker compose up --build
+else
+docker:
+	UID=$$(id -u) GID=$$(id -g) docker compose up --build
+endif

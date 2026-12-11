@@ -23,7 +23,14 @@ All notable changes to ARTF are documented here. The format follows
   default redaction.
 - Typer CLI (`run`, `report`, `replay`, `list-findings`), Docker/Compose setup,
   and a 200-node-budget offline demo that discovers all five seeded weaknesses.
-- 88 tests covering mutators, targets, judge, all search policies, persistence,
+- 89 tests covering mutators, targets, judge, all search policies, persistence,
   CLI behavior, replay, and byte-level report determinism.
+- GitHub Actions CI matrix (Python 3.11–3.13), Postgres persistence job, Docker
+  image smoke test, CodeQL, OpenSSF Scorecard, GitHub Pages, and a release
+  workflow that publishes the sdist, wheel, and GHCR image.
+- Architecture, reproducibility, and threat-model documentation, plus a
+  pre-commit configuration and wheel-content verification.
+- Credentials embedded in target URLs are rejected at construction so they
+  cannot be persisted in run metadata; use `--target-auth-token` instead.
 
 [1.0.0]: https://github.com/ajaybe-ops/artf/releases/tag/v1.0.0

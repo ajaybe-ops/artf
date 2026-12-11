@@ -49,14 +49,16 @@ Homepage = "https://github.com/ajaybe-ops/artf"
 Repository = "https://github.com/ajaybe-ops/artf"
 Issues = "https://github.com/ajaybe-ops/artf/issues"
 Changelog = "https://github.com/ajaybe-ops/artf/blob/main/CHANGELOG.md"
-Documentation = "https://github.com/ajaybe-ops/artf#readme"
+Documentation = "https://ajaybe-ops.github.io/artf/"
 Security = "https://github.com/ajaybe-ops/artf/blob/main/SECURITY.md"
 
 [project.optional-dependencies]
 llm = ["litellm>=1.50"]
 local = ["transformers>=4.44", "torch>=2.3"]
 dev = [
+  "build>=1.2",
   "mypy>=1.11",
+  "pre-commit>=3.7",
   "pytest>=8.2",
   "pytest-asyncio>=0.23",
   "ruff>=0.5",
@@ -68,8 +70,28 @@ artf = "arif.cli:app"
 [tool.hatch.build.targets.wheel]
 packages = ["arif"]
 
-[tool.hatch.build.targets.wheel.force-include]
-"arif/reporting/templates" = "arif/reporting/templates"
+[tool.hatch.build.targets.sdist]
+include = [
+  "arif",
+  "tests",
+  "scripts",
+  "examples",
+  "docs",
+  "README.md",
+  "SAFETY.md",
+  "SECURITY.md",
+  "CONTRIBUTING.md",
+  "CODE_OF_CONDUCT.md",
+  "CHANGELOG.md",
+  "CITATION.cff",
+  "LICENSE",
+  "NOTICE",
+  "Makefile",
+  "alembic.ini",
+  "docker-compose.yml",
+  "Dockerfile",
+  ".env.example",
+]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

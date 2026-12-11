@@ -101,3 +101,9 @@ def test_external_gate_does_not_need_env_for_local(monkeypatch: pytest.MonkeyPat
     monkeypatch.delenv("ARTF_ALLOW_EXTERNAL", raising=False)
     ensure_external_allowed("http://localhost:9999/classify", False)
     assert os.environ.get("ARTF_ALLOW_EXTERNAL") is None
+
+
+def test_http_target_rejects_credentials_in_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ARTF_ALLOW_EXTERNAL", "1")
+    with pytest.raises(ValueError, match="target-auth-token"):
+        HTTPTarget("https://user:pass@api.vendor.example/classify", allow_external=True)

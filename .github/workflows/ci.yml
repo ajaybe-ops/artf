@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Lint and type-check
+    name: Lint, types, and package
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +33,25 @@ jobs:
         run: python -m ruff check arif tests scripts
       - name: Mypy
         run: python -m mypy --strict arif
+      - name: Build wheel
+        run: python -m pip wheel . --no-deps -w dist
+      - name: Verify wheel contents
+        run: |
+          python - <<'PY'
+          import glob
+          import zipfile
+
+          wheel = glob.glob("dist/*.whl")[0]
+          names = zipfile.ZipFile(wheel).namelist()
+          required = [
+              "arif/py.typed",
+              "arif/reporting/templates/report.html.j2",
+          ]
+          missing = [name for name in required if name not in names]
+          if missing:
+              raise SystemExit(f"wheel is missing: {missing}")
+          print(f"{wheel}: {len(names)} files, package data present")
+          PY
 
   test:
     name: Test Python ${{ matrix.python-version }}
@@ -63,6 +82,22 @@ jobs:
             --policy beam \
             --out ./runs \
             --database-url "sqlite+aiosqlite:///./artf.db"
+      - name: Verify deterministic demo
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("runs/demo/report.json").read_text(encoding="utf-8"))
+          summary = report["summary"]
+          assert summary["seeded_weaknesses_found"] == 5, summary
+          assert summary["coverage_ratio"] == 1.0, summary
+          assert summary["findings"] >= 150, summary
+          print(
+              f"nodes={summary['nodes']} evaluations={summary['evaluations']} "
+              f"findings={summary['findings']} coverage={summary['coverage_ratio']}"
+          )
+          PY
       - name: Upload demo reports
         if: matrix.python-version == '3.12'
         uses: actions/upload-artifact@v4
@@ -70,6 +105,63 @@ jobs:
           name: demo-reports
           path: runs/demo/report.*
           if-no-files-found: error
+
+  postgres:
+    name: Postgres persistence
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: artf
+          POSTGRES_PASSWORD: artf_dev_only
+          POSTGRES_DB: artf
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U artf -d artf"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      ARTF_DATABASE_URL: postgresql+asyncpg://artf:artf_dev_only@127.0.0.1:5432/artf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Run demo against Postgres
+        run: |
+          python -m arif.cli run \
+            --campaign demo \
+            --target mock \
+            --max-nodes 60 \
+            --seed 1337 \
+            --policy beam \
+            --out ./runs-pg
+      - name: Verify persisted run
+        run: |
+          python - <<'PY'
+          import asyncio
+          from arif.storage.db import Database
+          from arif.storage.repo import Repository
+
+          async def main() -> None:
+              database = Database("postgresql+asyncpg://artf:artf_dev_only@127.0.0.1:5432/artf")
+              try:
+                  runs = await Repository(database).list_runs()
+                  assert runs, "no runs persisted"
+                  print(f"persisted runs={len(runs)} latest={runs[0].id}")
+              finally:
+                  await database.dispose()
+
+          asyncio.run(main())
+          PY
 
   docker:
     name: Docker image
@@ -80,3 +172,31 @@ jobs:
         run: docker compose config --quiet
       - name: Build image
         run: docker build --tag artf:ci .
+      - name: Run CLI in container
+        run: docker run --rm artf:ci --help
+      - name: Run deterministic demo in container
+        run: |
+          mkdir -p runs
+          chmod 777 runs
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --read-only \
+            --tmpfs /tmp \
+            --cap-drop ALL \
+            --security-opt no-new-privileges:true \
+            -v "$PWD/runs:/app/runs" \
+            artf:ci run \
+              --campaign demo \
+              --target mock \
+              --max-nodes 200 \
+              --seed 1337 \
+              --policy beam \
+              --out /app/runs \
+              --database-url "sqlite+aiosqlite:////tmp/artf.db"
+      - name: Verify container reports
+        run: |
+          test -s runs/demo/report.md
+          test -s runs/demo/report.json
+          test -s runs/demo/report.html
+          grep -q "Seeded coverage" runs/demo/report.md
+          echo "container demo reports verified"

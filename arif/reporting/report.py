@@ -78,16 +78,17 @@ class ReportGenerator:
             json_path.write_text(
                 json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
                 encoding="utf-8",
+                newline="\n",
             )
             paths["json"] = json_path
         if "md" in requested:
             md_path = output_dir / "report.md"
-            md_path.write_text(self._markdown(payload), encoding="utf-8")
+            md_path.write_text(self._markdown(payload), encoding="utf-8", newline="\n")
             paths["md"] = md_path
         if "html" in requested:
             html_path = output_dir / "report.html"
             template = self.environment.get_template("report.html.j2")
-            html_path.write_text(template.render(payload=payload), encoding="utf-8")
+            html_path.write_text(template.render(payload=payload), encoding="utf-8", newline="\n")
             paths["html"] = html_path
         return paths
 
