@@ -30,6 +30,8 @@ All notable changes to ARTF are documented here. The format follows
   workflow that publishes the sdist, wheel, and GHCR image.
 - Architecture, reproducibility, and threat-model documentation, plus a
   pre-commit configuration and wheel-content verification.
+- All GitHub Actions are pinned to full commit SHAs; branch protection requires
+  the CI matrix, Postgres, Docker, and CodeQL checks before merge.
 - Credentials embedded in target URLs are rejected at construction so they
   cannot be persisted in run metadata; use `--target-auth-token` instead.
 
