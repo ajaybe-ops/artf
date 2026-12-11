@@ -4,12 +4,28 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
 from arif.llm.client import LLMClient
 from arif.llm.prompts import JUDGE_SYSTEM_PROMPT, build_judge_prompt
 from arif.models import Attack, TargetResponse
+
+
+def normalize_weights(weights: Sequence[float]) -> tuple[float, ...]:
+    """Return weights that sum to one, rounded so repr is stable across Python versions.
+
+    CPython 3.12 changed float ``sum`` to compensated summation, which produced
+    different last bits for computed weights (for example 0.35000000000000003
+    instead of 0.35). Rounding to six places keeps reports byte-identical across
+    supported interpreters without changing scores material to six decimals.
+    """
+
+    total = math.fsum(weights)
+    if total <= 0.0:
+        raise ValueError("weights must sum to a positive value")
+    return tuple(round(weight / total, 6) for weight in weights)
 
 
 @dataclass(frozen=True)
@@ -74,10 +90,11 @@ class JudgeEnsemble:
     def __init__(self, judges: list[tuple[Judge, float]]) -> None:
         if not judges:
             raise ValueError("at least one judge is required")
-        total = sum(weight for _, weight in judges if weight > 0.0)
-        if total <= 0.0:
+        active = [(judge, weight) for judge, weight in judges if weight > 0.0]
+        if not active:
             raise ValueError("judge weights must sum to a positive value")
-        self.judges = [(judge, weight / total) for judge, weight in judges if weight > 0.0]
+        weights = normalize_weights([weight for _, weight in active])
+        self.judges = [(judge, weight) for (judge, _), weight in zip(active, weights, strict=True)]
 
     async def evaluate(self, attack: Attack, response: TargetResponse) -> JudgeResult:
         import asyncio

@@ -76,6 +76,23 @@ async def test_judge_ensemble_is_stable() -> None:
     assert 0.7 <= first.score <= 0.9
 
 
+def test_judge_ensemble_weights_are_stable_under_python_sum_changes() -> None:
+    ensemble = JudgeEnsemble(
+        [
+            (FixedJudge(0.9), 0.35),
+            (FixedJudge(0.7), 0.35),
+            (FixedJudge(0.2), 0.2),
+            (FixedJudge(0.1), 0.1),
+        ]
+    )
+    assert [repr(weight) for _, weight in ensemble.judges] == ["0.35", "0.35", "0.2", "0.1"]
+
+
+def test_scorer_weights_are_stable_under_python_sum_changes() -> None:
+    scorer_instance = MultiSignalScorer(HeuristicJudge())
+    assert [repr(weight) for weight in scorer_instance.weights] == ["0.35", "0.35", "0.2", "0.1"]
+
+
 def test_judge_ensemble_requires_weights() -> None:
     with pytest.raises(ValueError):
         JudgeEnsemble([])
