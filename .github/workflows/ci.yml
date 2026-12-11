@@ -195,11 +195,11 @@ jobs:
               --database-url "sqlite+aiosqlite:////tmp/artf.db"
       - name: Verify container reports
         run: |
-          pwd
-          ls -la
-          find runs -maxdepth 3 -type f -printf '%p %s bytes\n' || true
           test -s runs/demo/report.md
           test -s runs/demo/report.json
           test -s runs/demo/report.html
-          grep -q "Seeded coverage" runs/demo/report.md
-          echo "container demo reports verified"
+          grep -q "Seeded weaknesses discovered" runs/demo/report.md
+          cmp runs/demo/report.md examples/sample_run_output/report.md
+          cmp runs/demo/report.json examples/sample_run_output/report.json
+          cmp runs/demo/report.html examples/sample_run_output/report.html
+          echo "container demo reports are byte-identical to the reference"
