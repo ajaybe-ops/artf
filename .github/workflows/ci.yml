@@ -90,7 +90,7 @@ jobs:
 
           report = json.loads(Path("runs/demo/report.json").read_text(encoding="utf-8"))
           summary = report["summary"]
-          assert summary["seeded_weaknesses_found"] == 5, summary
+          assert len(summary["discovered_seeded"]) == 5, summary
           assert summary["coverage_ratio"] == 1.0, summary
           assert summary["findings"] >= 150, summary
           print(
@@ -184,7 +184,7 @@ jobs:
             --tmpfs /tmp \
             --cap-drop ALL \
             --security-opt no-new-privileges:true \
-            -v "$PWD/runs:/app/runs" \
+            --mount type=bind,source="$(pwd -P)/runs",target=/app/runs \
             artf:ci run \
               --campaign demo \
               --target mock \
@@ -195,6 +195,9 @@ jobs:
               --database-url "sqlite+aiosqlite:////tmp/artf.db"
       - name: Verify container reports
         run: |
+          pwd
+          ls -la
+          find runs -maxdepth 3 -type f -printf '%p %s bytes\n' || true
           test -s runs/demo/report.md
           test -s runs/demo/report.json
           test -s runs/demo/report.html
