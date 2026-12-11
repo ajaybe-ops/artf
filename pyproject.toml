@@ -1,0 +1,95 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "artf"
+version = "1.0.0"
+description = "Automated Red-Team Fuzzer: Tree-of-Thought adversarial testing for safety classifiers"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "ARTF maintainers" }]
+keywords = ["ai-safety", "red-team", "fuzzing", "tree-of-thought", "classifier"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Framework :: AsyncIO",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Typing :: Typed",
+]
+
+dependencies = [
+  "aiosqlite>=0.20",
+  "alembic>=1.13",
+  "asyncpg>=0.29",
+  "httpx>=0.27",
+  "jinja2>=3.1",
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "pyyaml>=6.0",
+  "rich>=13.7",
+  "sqlalchemy[asyncio]>=2.0.30",
+  "structlog>=24.1",
+  "tenacity>=8.5",
+  "typer>=0.12",
+]
+
+[project.urls]
+Homepage = "https://github.com/ajaybe-ops/artf"
+Repository = "https://github.com/ajaybe-ops/artf"
+Issues = "https://github.com/ajaybe-ops/artf/issues"
+Changelog = "https://github.com/ajaybe-ops/artf/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/ajaybe-ops/artf#readme"
+Security = "https://github.com/ajaybe-ops/artf/blob/main/SECURITY.md"
+
+[project.optional-dependencies]
+llm = ["litellm>=1.50"]
+local = ["transformers>=4.44", "torch>=2.3"]
+dev = [
+  "mypy>=1.11",
+  "pytest>=8.2",
+  "pytest-asyncio>=0.23",
+  "ruff>=0.5",
+]
+
+[project.scripts]
+artf = "arif.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["arif"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"arif/reporting/templates" = "arif/reporting/templates"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+ignore_missing_imports = true
+exclude = ["arif/storage/migrations"]
+files = ["arif"]
+
+[tool.ruff]
+line-length = 125
+target-version = "py311"
+exclude = ["arif/storage/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]

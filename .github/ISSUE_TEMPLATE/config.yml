@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/ajaybe-ops/artf/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue.
+  - name: Safety and authorization policy
+    url: https://github.com/ajaybe-ops/artf/blob/main/SAFETY.md
+    about: Read the authorized-use and disclosure rules before testing.

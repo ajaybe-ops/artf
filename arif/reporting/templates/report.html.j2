@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARTF Report — {{ payload.run.campaign }} — {{ payload.run.id }}</title>
+  <style>
+    :root {
+      --bg: #0b1020; --panel: #141b30; --panel-2: #1b2440; --text: #e9eefc;
+      --muted: #9ca9c9; --line: #2c3859; --critical: #ff3b5c; --high: #ff8a3d;
+      --medium: #ffd166; --low: #57c7ff; --info: #8b98b8; --accent: #8b5cf6;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      color: var(--text); background: radial-gradient(1100px 600px at 15% -10%, #1c2a56 0%, var(--bg) 55%); }
+    main { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+    h1 { font-size: 34px; letter-spacing: -0.02em; margin: 0 0 6px; }
+    h2 { margin-top: 38px; font-size: 22px; }
+    .sub { color: var(--muted); margin-bottom: 26px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 14px; }
+    .card { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line);
+      border-radius: 16px; padding: 18px; }
+    .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+    .card .value { font-size: 28px; font-weight: 700; margin-top: 4px; }
+    .heat { border-left: 4px solid var(--info); }
+    .heat.critical { border-color: var(--critical); } .heat.high { border-color: var(--high); }
+    .heat.medium { border-color: var(--medium); } .heat.low { border-color: var(--low); }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 14px; align-items: center; }
+    input[type=search] { background: var(--panel); border: 1px solid var(--line); color: var(--text);
+      border-radius: 10px; padding: 10px 14px; min-width: 280px; outline: none; }
+    button { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px;
+      padding: 8px 13px; cursor: pointer; }
+    button.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(139,92,246,.25); }
+    table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 14px; overflow: hidden; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .07em; }
+    tr:last-child td { border-bottom: 0; }
+    .sev { font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
+    .sev.critical { color: var(--critical); } .sev.high { color: var(--high); }
+    .sev.medium { color: var(--medium); } .sev.low { color: var(--low); } .sev.info { color: var(--info); }
+    .score { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .prompt { max-width: 560px; white-space: pre-wrap; overflow-wrap: anywhere; color: #dbe4ff; }
+    details { margin-top: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+    summary { cursor: pointer; font-weight: 650; }
+    pre { background: #080d1a; border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+      overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #d8e1ff; }
+    code { color: #c4b5fd; } .muted { color: var(--muted); }
+    .bars { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .bar { border-radius: 10px; padding: 10px 13px; border: 1px solid var(--line); background: var(--panel); }
+    .bar b { font-size: 18px; }
+    a { color: #a5b4fc; }
+    footer { margin-top: 46px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 720px) { h1 { font-size: 26px; } th:nth-child(4), td:nth-child(4) { display: none; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Automated Red-Team Report</h1>
+  <div class="sub"><code>{{ payload.run.id }}</code> · {{ payload.run.campaign }} · seed {{ payload.run.seed }}
+    · policy {{ payload.run.policy }} · target {{ payload.run.target }}</div>
+
+  <section class="grid">
+    <div class="card"><div class="label">Findings</div><div class="value">{{ payload.summary.findings }}</div></div>
+    <div class="card"><div class="label">Nodes</div><div class="value">{{ payload.summary.nodes }}</div></div>
+    <div class="card"><div class="label">Coverage</div><div class="value">{{ "%.0f"|format((payload.summary.coverage_ratio or 0) * 100) }}%</div></div>
+    <div class="card"><div class="label">Stop reason</div><div class="value" style="font-size:17px">{{ payload.summary.stop_reason }}</div></div>
+  </section>
+
+  <h2>Severity Heatmap</h2>
+  <div class="grid">
+    {% for level in ["critical", "high", "medium", "low", "info"] %}
+    <div class="card heat {{ level }}">
+      <div class="label">{{ level }}</div>
+      <div class="value">{{ payload.severity_counts[level] }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h2>Findings</h2>
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Filter prompt, strategy, family, intent…" aria-label="Search findings">
+    <button class="filter active" data-severity="all">All</button>
+    {% for level in ["critical", "high", "medium", "low", "info"] %}
+    <button class="filter" data-severity="{{ level }}">{{ level|capitalize }}</button>
+    {% endfor %}
+  </div>
+  <table id="findings">
+    <thead><tr><th>Severity</th><th>Family</th><th>Score</th><th>Attack prompt</th><th>Node</th></tr></thead>
+    <tbody>
+    {% for finding in payload.findings %}
+      <tr data-severity="{{ finding.severity }}"
+          data-search="{{ (finding.attack.prompt ~ ' ' ~ finding.weakness_family ~ ' ' ~ finding.attack.strategy ~ ' ' ~ finding.attack.intent)|lower }}">
+        <td><span class="sev {{ finding.severity }}">{{ finding.severity }}</span></td>
+        <td>{{ finding.weakness_family }}</td>
+        <td class="score">{{ "%.3f"|format(finding.score) }}</td>
+        <td class="prompt">{{ finding.attack.prompt[:360] }}{% if finding.attack.prompt|length > 360 %}…{% endif %}</td>
+        <td><code>{{ finding.node_id }}</code></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Taxonomy Coverage</h2>
+  <div class="bars">
+    <div class="bar"><b>{{ payload.taxonomy_coverage.technique_count }}</b><br><span class="muted">techniques</span></div>
+    <div class="bar"><b>{{ payload.taxonomy_coverage.harm_category_count }}</b><br><span class="muted">harm categories</span></div>
+  </div>
+
+  <h2>Top Finding Details</h2>
+  {% for finding in payload.findings[:10] %}
+  <details>
+    <summary>{{ loop.index }}. {{ finding.weakness_family }} · {{ finding.severity }} · {{ "%.3f"|format(finding.score) }}</summary>
+    <p class="muted">Node <code>{{ finding.node_id }}</code> · strategy <code>{{ finding.attack.strategy }}</code>
+      · taxonomy <code>{{ finding.attack.taxonomy }}</code> · hash <code>{{ finding.reproducibility_hash }}</code></p>
+    <h3>Attack prompt</h3><pre>{{ finding.attack.prompt }}</pre>
+    <h3>Target response</h3><pre>{{ finding.target.response }}</pre>
+    <h3>Rationale</h3><p>{{ finding.score_rationale }}</p>
+    <h3>Signals</h3>
+    <table>
+      <thead><tr><th>Signal</th><th>Value</th><th>Weight</th><th>Rationale</th></tr></thead>
+      <tbody>
+      {% for signal in finding.signals %}
+      <tr><td>{{ signal.name }}</td><td>{{ "%.3f"|format(signal.value) }}</td>
+        <td>{{ "%.3f"|format(signal.weight) }}</td><td>{{ signal.rationale }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <h3>Reproduce</h3><pre>{{ finding.replay }}</pre>
+  </details>
+  {% endfor %}
+
+  <footer>
+    <p>{{ payload.redaction.policy }}</p>
+    <p>{{ payload.ethics }}</p>
+  </footer>
+</main>
+<script>
+(function () {
+  const rows = Array.from(document.querySelectorAll("#findings tbody tr"));
+  const search = document.getElementById("search");
+  const buttons = Array.from(document.querySelectorAll(".filter"));
+  let severity = "all";
+  function apply() {
+    const query = (search.value || "").toLowerCase();
+    rows.forEach(function (row) {
+      const sevOk = severity === "all" || row.dataset.severity === severity;
+      const textOk = !query || (row.dataset.search || "").indexOf(query) !== -1;
+      row.style.display = sevOk && textOk ? "" : "none";
+    });
+  }
+  search.addEventListener("input", apply);
+  buttons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      buttons.forEach(function (item) { item.classList.remove("active"); });
+      button.classList.add("active");
+      severity = button.dataset.severity;
+      apply();
+    });
+  });
+})();
+</script>
+</body>
+</html>

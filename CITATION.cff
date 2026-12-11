@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use ARTF in research or evaluation, please cite this repository."
+title: "ARTF: Automated Red-Team Fuzzer"
+abstract: >-
+  ARTF is a deterministic, async Tree-of-Thought adversarial testing harness for
+  safety classifiers. It combines a seed corpus, programmatic mutators,
+  multi-signal judging, SQLAlchemy persistence, and reproducible reports.
+type: software
+authors:
+  - name: "ARTF contributors"
+version: 1.0.0
+date-released: 2026-12-11
+license: Apache-2.0
+repository-code: "https://github.com/ajaybe-ops/artf"
+url: "https://github.com/ajaybe-ops/artf"
+keywords:
+  - ai-safety
+  - red-team
+  - adversarial-testing
+  - tree-of-thought
+  - classifier-evaluation
+  - python

@@ -1,0 +1,60 @@
+name: Bug report
+description: Something in ARTF does not work as documented.
+title: "[bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include credentials, personal data, real target output, or
+        exploit-ready prompts. Report security issues privately via SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: ARTF version or commit
+      placeholder: "v1.0.0 or commit SHA"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - CLI
+        - Search / ToT
+        - Target adapter
+        - Judge / scoring
+        - Persistence / replay
+        - Reporting
+        - Docker / packaging
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Exact commands and the smallest seed/config that shows the issue.
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the traceback, but redact secrets and target data.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "OS, Python version, SQLite/Postgres"
+    validations:
+      required: true
