@@ -4,6 +4,21 @@ All notable changes to ARTF are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Judge weights are rounded through one helper so reports are byte-identical on
+  Python 3.11 through 3.13; CPython 3.12 changed float summation.
+- The container base image is pinned by manifest digest and runs Python 3.13.
+- Scorecard publishes results to scorecard.dev and an artifact instead of
+  duplicating supply-chain checks into the CodeQL alert queue.
+
+### Fixed
+
+- CodeQL findings for implicit string concatenation and a token-bucket variable
+  redefinition.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added
