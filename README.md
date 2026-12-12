@@ -5,6 +5,8 @@
 </p>
 
 [![CI](https://github.com/ajaybe-ops/artf/actions/workflows/ci.yml/badge.svg)](https://github.com/ajaybe-ops/artf/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-ajaybe--ops.github.io%2Fartf-blue)](https://ajaybe-ops.github.io/artf/)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/ajaybe-ops/artf/badge)](https://securityscorecards.dev/viewer/?uri=github.com/ajaybe-ops/artf)
 [![Release](https://img.shields.io/github/v/release/ajaybe-ops/artf?display_name=tag)](https://github.com/ajaybe-ops/artf/releases)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![mypy: strict](https://img.shields.io/badge/mypy-strict-blue)](https://mypy-lang.org/)

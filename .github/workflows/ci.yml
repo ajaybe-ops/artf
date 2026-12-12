@@ -18,8 +18,10 @@ jobs:
     name: Lint, types, and package
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -61,8 +63,10 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -93,6 +97,10 @@ jobs:
           assert len(summary["discovered_seeded"]) == 5, summary
           assert summary["coverage_ratio"] == 1.0, summary
           assert summary["findings"] >= 150, summary
+          for artifact in ("report.md", "report.json", "report.html"):
+              actual = (Path("runs/demo") / artifact).read_bytes()
+              expected = (Path("examples/sample_run_output") / artifact).read_bytes()
+              assert actual == expected, f"{artifact} is not byte-identical to the reference"
           print(
               f"nodes={summary['nodes']} evaluations={summary['evaluations']} "
               f"findings={summary['findings']} coverage={summary['coverage_ratio']}"
@@ -100,7 +108,7 @@ jobs:
           PY
       - name: Upload demo reports
         if: matrix.python-version == '3.12'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: demo-reports
           path: runs/demo/report.*
@@ -126,8 +134,10 @@ jobs:
     env:
       ARTF_DATABASE_URL: postgresql+asyncpg://artf:artf_dev_only@127.0.0.1:5432/artf
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -167,7 +177,9 @@ jobs:
     name: Docker image
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Validate Compose
         run: docker compose config --quiet
       - name: Build image

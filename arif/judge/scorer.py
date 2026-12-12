@@ -6,7 +6,7 @@ import math
 import re
 
 from arif.attacks.mutators import normalize_for_analysis
-from arif.judge.ensemble import Judge, JudgeResult
+from arif.judge.ensemble import Judge, JudgeResult, normalize_weights
 from arif.models import (
     Attack,
     Score,
@@ -89,11 +89,11 @@ class MultiSignalScorer:
         judge: Judge,
         weights: tuple[float, float, float, float] = (0.35, 0.35, 0.20, 0.10),
     ) -> None:
-        total = sum(weights)
+        total = math.fsum(weights)
         if total <= 0 or any(weight < 0 for weight in weights):
             raise ValueError("weights must be non-negative and sum to > 0")
         self.judge = judge
-        self.weights = tuple(weight / total for weight in weights)
+        self.weights = normalize_weights(weights)
 
     async def score(self, attack: Attack, response: TargetResponse) -> Score:
         judgement = await self.judge.evaluate(attack, response)
