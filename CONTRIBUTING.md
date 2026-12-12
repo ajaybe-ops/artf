@@ -32,7 +32,7 @@ Run the same checks as CI:
 
 ```bash
 make lint       # ruff format check + ruff + mypy --strict
-make test       # 89 tests
+make test       # 91 tests
 make demo       # deterministic 200-node-budget campaign
 make precommit  # repository hygiene hooks
 make dist       # sdist + wheel
