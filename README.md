@@ -279,7 +279,7 @@ Starts Postgres and the app. The app runs the demo with a 200-node budget agains
 
 ```bash
 make check      # ruff format check + ruff lint + mypy --strict + pytest
-make test       # pytest, 89 tests
+make test       # pytest, 91 tests
 make lint       # ruff format check + ruff + mypy --strict
 make format     # apply ruff formatting and safe fixes
 make precommit  # pre-commit hygiene hooks
