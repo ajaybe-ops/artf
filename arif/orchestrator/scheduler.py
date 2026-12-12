@@ -29,7 +29,6 @@ class TokenBucket:
 
     async def acquire(self) -> None:
         while True:
-            wait_for = 0.0
             async with self._lock:
                 now = time.monotonic()
                 elapsed = now - self.updated
