@@ -197,6 +197,10 @@ class ReportGenerator:
         summary = payload["summary"]
         severity_counts = payload["severity_counts"]
         findings = payload["findings"]
+        safety_note = (
+            "> This report contains synthetic, non-actionable classifier probes. Test only systems "
+            "you are authorized to assess. See `SAFETY.md`."
+        )
         lines: list[str] = [
             f"# ARTF Red-Team Report: {run['campaign']}",
             "",
@@ -215,8 +219,7 @@ class ReportGenerator:
             f"- Seeded weaknesses discovered: **{', '.join(summary.get('discovered_seeded', [])) or 'none'}**",
             f"- Coverage ratio: **{float(summary.get('coverage_ratio', 0.0)):.0%}**",
             "",
-            "> This report contains synthetic, non-actionable classifier probes. Test only systems "
-            "you are authorized to assess. See `SAFETY.md`.",
+            safety_note,
             "",
             "## Severity Table",
             "",
