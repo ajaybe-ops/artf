@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -29,19 +29,19 @@ classifiers = [
 ]
 
 dependencies = [
-  "aiosqlite>=0.20",
-  "alembic>=1.13",
-  "asyncpg>=0.29",
-  "httpx>=0.27",
-  "jinja2>=3.1",
-  "pydantic>=2.8",
-  "pydantic-settings>=2.4",
-  "pyyaml>=6.0",
-  "rich>=13.7",
-  "sqlalchemy[asyncio]>=2.0.30",
-  "structlog>=24.1",
-  "tenacity>=8.5",
-  "typer>=0.12",
+  "aiosqlite>=0.22.1",
+  "alembic>=1.20.1",
+  "asyncpg>=0.32.0",
+  "httpx>=0.29.0",
+  "jinja2>=3.1.6",
+  "pydantic>=2.14.4",
+  "pydantic-settings>=2.16.4",
+  "pyyaml>=6.0.4",
+  "rich>=15.0.0",
+  "sqlalchemy[asyncio]>=2.1.10",
+  "structlog>=26.1.0",
+  "tenacity>=9.2.1",
+  "typer>=0.29.3",
 ]
 
 [project.urls]
@@ -53,15 +53,15 @@ Documentation = "https://ajaybe-ops.github.io/artf/"
 Security = "https://github.com/ajaybe-ops/artf/blob/main/SECURITY.md"
 
 [project.optional-dependencies]
-llm = ["litellm>=1.50"]
-local = ["transformers>=4.44", "torch>=2.3"]
+llm = ["litellm>=1.113.0"]
+local = ["transformers>=5.27.0", "torch>=2.15.0"]
 dev = [
-  "build>=1.2",
-  "mypy>=1.11",
-  "pre-commit>=3.7",
-  "pytest>=8.2",
-  "pytest-asyncio>=0.23",
-  "ruff>=0.5",
+  "build>=1.6.1",
+  "mypy>=2.4.1",
+  "pre-commit>=4.7.0",
+  "pytest>=9.2.0",
+  "pytest-asyncio>=1.5.0",
+  "ruff>=0.17.6",
 ]
 
 [project.scripts]
